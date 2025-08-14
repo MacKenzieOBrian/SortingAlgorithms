@@ -1,0 +1,2 @@
+[console_scripts]
+sorting-visualizer = src.main:main

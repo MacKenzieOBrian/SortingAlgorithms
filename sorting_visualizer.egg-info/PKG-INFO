@@ -1,0 +1,6 @@
+Metadata-Version: 2.1
+Name: sorting_visualizer
+Version: 0.1.0
+Requires-Dist: colorama==0.4.6
+Requires-Dist: termcolor==2.3.0
+Requires-Dist: numpy>=1.26.0
