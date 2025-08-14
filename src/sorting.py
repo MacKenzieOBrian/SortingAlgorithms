@@ -73,30 +73,43 @@ class QuickSort(SortingAlgorithm):
         )
     
     def sort(self, data: List[int]) -> Generator[Tuple[List[int], Tuple[int, int]], None, None]:
-        yield from self._quicksort(data, 0, len(data) - 1)
+        yield from self._quicksort(data.copy(), 0, len(data) - 1)
     
     def _quicksort(self, data: List[int], low: int, high: int) -> Generator[Tuple[List[int], Tuple[int, int]], None, None]:
         if low < high:
-            pi, gen = self._partition(data, low, high)
-            yield from gen
+            # Get the partition index and generator
+            partition_gen = self._partition(data, low, high)
             
-            yield from self._quicksort(data, low, pi - 1)
-            yield from self._quicksort(data, pi + 1, high)
+            # First, yield all partition steps
+            for step in partition_gen:
+                yield step
+            
+            # The last yield from partition is the pivot index
+            pivot_index = step[1][0]
+            
+            # Recursively sort elements before and after partition
+            yield from self._quicksort(data, low, pivot_index - 1)
+            yield from self._quicksort(data, pivot_index + 1, high)
     
-    def _partition(self, data: List[int], low: int, high: int) -> Tuple[int, Generator[Tuple[List[int], Tuple[int, int]], None, None]]:
+    def _partition(self, data: List[int], low: int, high: int) -> Generator[Tuple[List[int], Tuple[int, int]], None, None]:
         pivot = data[high]
         i = low - 1
         
         for j in range(low, high):
+            # Show comparison
             yield data.copy(), (j, high)
             if data[j] <= pivot:
                 i += 1
-                data[i], data[j] = data[j], data[i]
-                yield data.copy(), (i, j)
+                if i != j:
+                    # Swap elements
+                    data[i], data[j] = data[j], data[i]
+                    # Show swap
+                    yield data.copy(), (i, j)
         
+        # Place pivot in correct position
         data[i + 1], data[high] = data[high], data[i + 1]
+        # Show final pivot placement
         yield data.copy(), (i + 1, high)
-        return i + 1, (yield from [])
 
 class MergeSort(SortingAlgorithm):
     def __init__(self):
